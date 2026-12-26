@@ -18,7 +18,8 @@ Ogni pulsante della tabella è un link con l'attributo `data-modal`. Il JavaScri
 1. chiede al server la vista parziale indicata dal link (`CreatePartial`, `EditPartial`, `DetailsPartial` o `DeletePartial`) e la mette dentro la finestra modale;
 2. mostra la finestra;
 3. all'invio del form manda i dati con una chiamata AJAX invece di ricaricare la pagina;
-4. se il server risponde `{ success: true, url: ... }`, chiude la finestra e ricarica solo la tabella dall'indirizzo ricevuto (`Addresses/IndexList`).
+4. se il server risponde `{ success: true, url: ... }`, chiude la finestra e ricarica solo la tabella dall'indirizzo ricevuto (`Addresses/IndexList`);
+5. se i dati non sono validi, il server restituisce di nuovo il form con i messaggi di errore, che prende il posto di quello nella finestra.
 
 ![Finestra di inserimento](docs/img/inserimento.png)
 
@@ -64,17 +65,14 @@ Al primo avvio LocalDB aggiorna `Addresses.mdf` alla propria versione: da quel m
 
 I percorsi sono relativi a `AddressCrudModal/AddressCrudModal`.
 
-## Limiti noti
-
-Trovati provando l'applicazione:
-
-- **Gli errori di validazione non compaiono.** Con dati non validi (ad esempio un nome di due lettere) la finestra resta aperta senza alcun messaggio. Il server risponde con il form e i messaggi di errore, ma il JavaScript di `IndexPartial.cshtml` tratta la risposta come JSON e non la mostra.
-- **Dopo un invio non valido il salvataggio successivo è doppio.** Correggendo i dati nella stessa finestra e salvando, l'indirizzo viene inserito due volte: dopo l'errore `bindForm` viene richiamata e collega al form un secondo gestore dell'invio. Chiudendo e riaprendo la finestra il problema non si presenta.
-- **La finestra di dettaglio ha il titolo "Edit Address"**, lo stesso di quella di modifica.
-- **Dopo aver chiuso una finestra con Esc, il clic successivo a volte non la riapre**: serve un secondo clic.
-
 ## Prove
 
-Il 26 dicembre 2026 una copia del progetto è stata compilata con MSBuild di Visual Studio 2022 per .NET Framework 4.8 ed eseguita su IIS Express con SQL Server 2019 LocalDB. In Chrome sono stati provati inserimento, modifica, dettaglio e cancellazione: funzionano, con i limiti elencati sopra. Le immagini vengono da quella prova, con indirizzi di esempio.
+Il 26 dicembre 2026 una copia del progetto è stata compilata con MSBuild di Visual Studio 2022 per .NET Framework 4.8 ed eseguita su IIS Express con SQL Server 2019 LocalDB. In Chrome sono stati provati:
+
+- inserimento, modifica, dettaglio e cancellazione;
+- invio di dati non validi: i messaggi di errore compaiono nella finestra e, dopo la correzione, l'indirizzo viene salvato una sola volta;
+- chiusura della finestra con Esc e riapertura al primo clic.
+
+Le immagini vengono da quella prova, con indirizzi di esempio.
 
 Non provati: la compilazione per .NET Framework 4.5.2, altri browser.

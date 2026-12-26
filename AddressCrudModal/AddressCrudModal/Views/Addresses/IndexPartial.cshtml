@@ -81,10 +81,7 @@
 
         $("a[data-modal]").on("click", function (e) {
             $('#myModalContent').load(this.href, function () {
-                $('#myModal').modal({
-                    /*backdrop: 'static',*/
-                    keyboard: true
-                }, 'show');
+                $('#myModal').modal('show');
                 bindForm(this);
             });
             return false;
@@ -98,16 +95,19 @@
                 type: this.method,
                 data: $(this).serialize(),
                 success: function (result) {
-                    if (result.success) {
+                    if (typeof result === 'string') {
+                        // Dati non validi: il server restituisce il form con i messaggi di errore.
+                        // Il form viene sostituito, quindi il gestore dell'invio va collegato a quello nuovo.
+                        $('#myModalContent').html(result);
+                        bindForm(dialog);
+                    } else if (result.success) {
                         $('#myModal').modal('hide');
                         $('#replacetarget').load(result.url); //  Load data from the server and place the returned HTML into the matched element
                     } else {
-                        //$('#myModalContent').html(result);
+                        // Errore nel salvataggio: il server indica la pagina di errore da mostrare
                         $('#myModalContent').load(result.url, function () {
                             $('#error-server').text(result.error);
-                        })
-                        
-                        bindForm(dialog);
+                        });
                     }
                 }
             });
