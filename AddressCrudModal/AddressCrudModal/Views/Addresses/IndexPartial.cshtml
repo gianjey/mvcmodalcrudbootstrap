@@ -1,120 +1,40 @@
-﻿@using AddressCrudModal.Helpers
-@model IEnumerable<AddressCrudModal.Models.Address>
+@model IEnumerable<Address>
 
-@{
-    ViewBag.Title = "Index";
-}
-
-
-<div class="panel panel-default">
-    <div class="panel-heading">
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
         <strong>Address List</strong>
+        <a asp-action="Create" data-modal class="btn btn-sm btn-primary">Add</a>
     </div>
 
-    <table class="table">
-        <tr>
-            <th>
-                @Html.DisplayNameFor(model => model.Name)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Surname)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.City)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Street)
-            </th>
-            <th>
-                @Html.DisplayNameFor(model => model.Phone)
-            </th>
-            <th>
-                @Html.NoEncodeActionLink("<span class='glyphicon glyphicon-plus'></span>", "Add", "Create", "Addresses", routeValues: "", htmlAttributes: new { data_modal = "", @class = "btn btn-primary pull-right" })
-            </th>
-        </tr>
-
-        @foreach (var item in Model)
-        {
-        <tr>
-            <td>
-                @Html.DisplayFor(modelItem => item.Name)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Surname)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.City)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Street)
-            </td>
-            <td>
-                @Html.DisplayFor(modelItem => item.Phone)
-            </td>
-            <td>
-                <div class="pull-right">
-                    @Html.NoEncodeActionLink("<span class='glyphicon glyphicon-search'></span>", "Detail", "Details", "Addresses", routeValues: new { id = item.Id }, htmlAttributes: new { data_modal = "", @class = "btn btn-info" })
-                    &nbsp;
-                    @Html.NoEncodeActionLink("<span class='glyphicon glyphicon-pencil'></span>", "Edit", "Edit", "Addresses", routeValues: new { id = item.Id }, htmlAttributes: new { data_modal = "", @class = "btn btn-default" })
-                    &nbsp;
-                    @Html.NoEncodeActionLink("<span class='glyphicon glyphicon-trash'></span>", "Delete", "Delete", "Addresses", routeValues: new { id = item.Id }, htmlAttributes: new { data_modal = "", @class = "btn btn-danger" })
-                </div>
-            </td>
-        </tr>
-        }
-
-    </table>
-</div>
-
-
-@* ! @Script.Render is not supported in partials - for extensions see: http://stackoverflow.com/a/13765578/209259
-
-    @Scripts.Render("~/bundles/modalform")
-
-*@
-
-<script type="text/javascript">
-
-
-    $(function () {
-        $.ajaxSetup({ cache: false });
-
-        $("a[data-modal]").on("click", function (e) {
-            $('#myModalContent').load(this.href, function () {
-                $('#myModal').modal('show');
-                bindForm(this);
-            });
-            return false;
-        });
-    });
-
-    function bindForm(dialog) {
-        $('form', dialog).submit(function () {
-            $.ajax({
-                url: this.action,
-                type: this.method,
-                data: $(this).serialize(),
-                success: function (result) {
-                    if (typeof result === 'string') {
-                        // Dati non validi: il server restituisce il form con i messaggi di errore.
-                        // Il form viene sostituito, quindi il gestore dell'invio va collegato a quello nuovo.
-                        $('#myModalContent').html(result);
-                        bindForm(dialog);
-                    } else if (result.success) {
-                        $('#myModal').modal('hide');
-                        $('#replacetarget').load(result.url); //  Load data from the server and place the returned HTML into the matched element
-                    } else {
-                        // Errore nel salvataggio: il server indica la pagina di errore da mostrare
-                        $('#myModalContent').load(result.url, function () {
-                            $('#error-server').text(result.error);
-                        });
-                    }
+    <div class="table-responsive">
+        <table class="table mb-0 align-middle">
+            <thead>
+                <tr>
+                    <th>@Html.DisplayNameFor(model => model.Name)</th>
+                    <th>@Html.DisplayNameFor(model => model.Surname)</th>
+                    <th>@Html.DisplayNameFor(model => model.City)</th>
+                    <th>@Html.DisplayNameFor(model => model.Street)</th>
+                    <th>@Html.DisplayNameFor(model => model.Phone)</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>@item.Name</td>
+                        <td>@item.Surname</td>
+                        <td>@item.City</td>
+                        <td>@item.Street</td>
+                        <td>@item.Phone</td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Details" asp-route-id="@item.Id" data-modal class="btn btn-sm btn-outline-secondary">Details</a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" data-modal class="btn btn-sm btn-outline-primary ms-1">Edit</a>
+                            <a asp-action="Delete" asp-route-id="@item.Id" data-modal class="btn btn-sm btn-outline-danger ms-1">Delete</a>
+                        </td>
+                    </tr>
                 }
-            });
-            return false;
-        });
-    }
-</script>
-
-
-
+            </tbody>
+        </table>
+    </div>
+</div>

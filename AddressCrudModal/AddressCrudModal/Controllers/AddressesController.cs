@@ -1,179 +1,133 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Data;
-using System.Data.Entity;
-using System.Linq;
-using System.Net;
-using System.Web;
-using System.Web.Mvc;
+using AddressCrudModal.Data;
 using AddressCrudModal.Models;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 
-namespace AddressCrudModal.Controllers
+namespace AddressCrudModal.Controllers;
+
+public class AddressesController(DataDb db) : Controller
 {
-    public class AddressesController : Controller
+    // GET: Addresses
+    public async Task<IActionResult> Index()
     {
-        private DataDb db = new DataDb();
+        return View("Index", await db.Addresses.AsNoTracking().ToListAsync());
+    }
 
+    // GET: Addresses/IndexList - solo la tabella, ricaricata dopo ogni salvataggio
+    public async Task<IActionResult> IndexList()
+    {
+        return PartialView("IndexPartial", await db.Addresses.AsNoTracking().ToListAsync());
+    }
 
-        // GET: Addresses
-        public ActionResult Index()
+    // GET: Addresses/Details/5
+    public Task<IActionResult> Details(int? id) => AddressPartial(id, "DetailsPartial");
+
+    // GET: Addresses/Create
+    public IActionResult Create()
+    {
+        return PartialView("CreatePartial");
+    }
+
+    // POST: Addresses/Create
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Create([Bind("Name,Surname,City,Street,Phone")] Address address)
+    {
+        if (!ModelState.IsValid)
         {
-            return View("Index");
-        }
-        
-        // GET: Addresses List
-        public ActionResult IndexList()
-        {
-            return PartialView("IndexPartial", db.Addresses.ToList());
-        }
-
-        // GET: Addresses/Details/5
-        public ActionResult Details(int? id)
-        {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Address address = db.Addresses.Find(id);
-            if (address == null)
-            {
-                return HttpNotFound();
-            }
-            return PartialView("DetailsPartial", address);
-        }
-
-        // GET: Addresses/Create
-        public ActionResult Create()
-        {
-            return PartialView("CreatePartial");
-
-        }
-
-        // POST: Addresses/Create
-        // Per proteggere da attacchi di overposting, abilitare le proprietà a cui eseguire il binding. 
-        // Per ulteriori dettagli, vedere http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "Id,Name,Surname,City,Street,Phone")] Address address)
-        {
-            if (ModelState.IsValid)
-            {
-                string url = string.Empty;
-
-                try
-                {
-                    db.Addresses.Add(address);
-                    db.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    url = Url.Action("Error", "Addresses");
-                    return Json(new { success = false, url = url, error = ex.Message }); 
-                }
-
-                url = Url.Action("IndexList", "Addresses");
-                return Json(new { success = true, url = url });
-            }
-
             return PartialView("CreatePartial", address);
         }
 
-        // GET: Addresses/Edit/5
-        public ActionResult Edit(int? id)
+        db.Addresses.Add(address);
+        return await SaveAsync();
+    }
+
+    // GET: Addresses/Edit/5
+    public Task<IActionResult> Edit(int? id) => AddressPartial(id, "EditPartial");
+
+    // POST: Addresses/Edit/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Edit([Bind("Id,Name,Surname,City,Street,Phone")] Address address)
+    {
+        if (!ModelState.IsValid)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Address address = db.Addresses.Find(id);
-            if (address == null)
-            {
-                return HttpNotFound();
-            }
             return PartialView("EditPartial", address);
         }
 
-        // POST: Addresses/Edit/5
-        // Per proteggere da attacchi di overposting, abilitare le proprietà a cui eseguire il binding. 
-        // Per ulteriori dettagli, vedere http://go.microsoft.com/fwlink/?LinkId=317598.
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public ActionResult Edit([Bind(Include = "Id,Name,Surname,City,Street,Phone")] Address address)
+        db.Addresses.Update(address);
+        return await SaveAsync();
+    }
+
+    // GET: Addresses/Delete/5
+    public Task<IActionResult> Delete(int? id) => AddressPartial(id, "DeletePartial");
+
+    // POST: Addresses/Delete/5
+    [HttpPost, ActionName("Delete")]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> DeleteConfirmed(int id)
+    {
+        var address = await db.Addresses.FindAsync(id);
+        if (address == null)
         {
-            if (ModelState.IsValid)
-            {
-                string url = string.Empty;
-
-                try
-                {
-                    db.Entry(address).State = EntityState.Modified;
-                    db.SaveChanges();
-                }
-                catch (Exception ex)
-                {
-                    url = Url.Action("Error", "Addresses");
-                    return Json(new { success = false, url = url, error = ex.Message }); 
-                    
-                }
-
-                url = Url.Action("IndexList", "Addresses");
-                return Json(new { success = true, url = url });
-            }
-            return PartialView("EditPartial", address);
+            return SaveError("The address no longer exists.");
         }
 
-        // GET: Addresses/Delete/5
-        public ActionResult Delete(int? id)
+        db.Addresses.Remove(address);
+        return await SaveAsync();
+    }
+
+    // GET: Addresses/Error - contenuto della finestra quando il salvataggio non riesce
+    public IActionResult Error()
+    {
+        return PartialView("ErrorPartial");
+    }
+
+    // Pagina mostrata per gli errori non gestiti fuori dall'ambiente di sviluppo
+    [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+    public IActionResult Failure()
+    {
+        return View("Error");
+    }
+
+    private async Task<IActionResult> AddressPartial(int? id, string view)
+    {
+        if (id == null)
         {
-            if (id == null)
-            {
-                return new HttpStatusCodeResult(HttpStatusCode.BadRequest);
-            }
-            Address address = db.Addresses.Find(id);
-            if (address == null)
-            {
-                return HttpNotFound();
-            }
-            return PartialView("DeletePartial", address);
+            return BadRequest();
         }
 
-        // POST: Addresses/Delete/5
-        [HttpPost, ActionName("Delete")]
-        [ValidateAntiForgeryToken]
-        public ActionResult DeleteConfirmed(int id)
+        var address = await db.Addresses.FindAsync(id);
+        if (address == null)
         {
-
-            string url = string.Empty;
-            Address address = db.Addresses.Find(id);
-            db.Addresses.Remove(address);
-            
-            try
-            {
-                db.SaveChanges();
-            }
-            catch (Exception ex)
-            {
-                url = Url.Action("Error", "Addresses");
-                return Json(new { success = false, url = url, error = ex.Message }); 
-            }
-            url = Url.Action("IndexList", "Addresses");
-            return Json(new { success = true, url = url }); 
+            return NotFound();
         }
 
-        // GET: Addresses/Error
-        public ActionResult Error()
-        {
-            return PartialView("ErrorPartial");
+        return PartialView(view, address);
+    }
 
+    // Salva e risponde in JSON: la pagina chiude la finestra e ricarica la tabella,
+    // oppure mostra nella finestra il messaggio di errore.
+    private async Task<IActionResult> SaveAsync()
+    {
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return SaveError("The address no longer exists.");
+        }
+        catch (DbUpdateException ex)
+        {
+            return SaveError(ex.GetBaseException().Message);
         }
 
-        protected override void Dispose(bool disposing)
-        {
-            if (disposing)
-            {
-                db.Dispose();
-            }
-            base.Dispose(disposing);
-        }
+        return Json(new { success = true, url = Url.Action(nameof(IndexList)) });
+    }
+
+    private JsonResult SaveError(string message)
+    {
+        return Json(new { success = false, url = Url.Action(nameof(Error)), error = message });
     }
 }

@@ -1,8 +1,8 @@
 # mvc modal crud bootstrap
 
-Una rubrica di indirizzi in ASP.NET MVC 5 in cui inserimento, modifica, dettaglio e cancellazione avvengono in finestre modali di Bootstrap 3, senza cambiare pagina.
+Una rubrica di indirizzi in ASP.NET Core MVC (.NET 10) in cui inserimento, modifica, dettaglio e cancellazione avvengono in finestre modali di Bootstrap 5, senza cambiare pagina.
 
-Si basa sull'articolo di Jarosław Zwierz [ASP.NET MVC List Editor with Bootstrap Modals](http://www.codeproject.com/Articles/786085/ASP-NET-MVC-List-Editor-with-Bootstrap-Modals).
+Si basa sull'articolo di Jarosław Zwierz [ASP.NET MVC List Editor with Bootstrap Modals](http://www.codeproject.com/Articles/786085/ASP-NET-MVC-List-Editor-with-Bootstrap-Modals). La versione precedente, per ASP.NET MVC 5 su .NET Framework con Bootstrap 3, resta nella cronologia del repository.
 
 ![Elenco degli indirizzi](docs/img/elenco.png)
 
@@ -13,17 +13,20 @@ La pagina è una sola (`Views/Addresses/Index.cshtml`) e contiene due zone:
 - `#replacetarget`, con la tabella degli indirizzi;
 - `#myModal`, una finestra modale vuota.
 
-Ogni pulsante della tabella è un link con l'attributo `data-modal`. Il JavaScript in fondo a `IndexPartial.cshtml` intercetta il clic e:
+Ogni pulsante della tabella è un link con l'attributo `data-modal`. Il JavaScript in `wwwroot/js/modalform.js` intercetta il clic e:
 
 1. chiede al server la vista parziale indicata dal link (`CreatePartial`, `EditPartial`, `DetailsPartial` o `DeletePartial`) e la mette dentro la finestra modale;
 2. mostra la finestra;
-3. all'invio del form manda i dati con una chiamata AJAX invece di ricaricare la pagina;
+3. all'invio del form controlla i dati nel browser e, se sono validi, li manda con una chiamata AJAX invece di ricaricare la pagina;
 4. se il server risponde `{ success: true, url: ... }`, chiude la finestra e ricarica solo la tabella dall'indirizzo ricevuto (`Addresses/IndexList`);
-5. se i dati non sono validi, il server restituisce di nuovo il form con i messaggi di errore, che prende il posto di quello nella finestra.
+5. se per il server i dati non sono validi, riceve di nuovo il form con i messaggi di errore e lo mette al posto di quello nella finestra;
+6. se il salvataggio non riesce, il server risponde `{ success: false, url: ..., error: ... }` e la finestra mostra il messaggio di errore.
+
+I gestori degli eventi sono collegati al documento, quindi continuano a valere per la tabella e per i form che vengono sostituiti.
 
 ![Finestra di inserimento](docs/img/inserimento.png)
 
-Sul server, `AddressesController` ha per ogni operazione un'azione GET che restituisce la vista parziale e un'azione POST che salva e risponde in JSON. I dati sono salvati con Entity Framework 6 (`Models/DataDb.cs`) in un database LocalDB nel file `App_Data/Addresses.mdf`.
+Sul server, `AddressesController` ha per ogni operazione un'azione GET che restituisce la vista parziale e un'azione POST che salva e risponde in JSON. Ogni POST richiede il token antifalsificazione, che il form porta con sé. I dati sono salvati con Entity Framework Core (`Data/DataDb.cs`) in un database SQL Server LocalDB.
 
 ![Conferma di cancellazione](docs/img/cancellazione.png)
 
@@ -39,40 +42,51 @@ Sul server, `AddressesController` ha per ogni operazione un'azione GET che resti
 
 ## Avvio
 
-Servono Visual Studio con il carico di lavoro per ASP.NET e SQL Server LocalDB.
+Servono l'SDK di .NET 10 e SQL Server LocalDB (installato con Visual Studio).
 
-1. Aprire `AddressCrudModal/AddressCrudModal.sln`.
-2. Il progetto è per .NET Framework 4.5.2. Se Visual Studio non ha più quel pacchetto di destinazione (succede con Visual Studio 2022), accettare la proposta di aggiornare il progetto a una versione più recente, ad esempio 4.8.
-3. Avviare con F5: il sito parte su IIS Express e apre l'elenco.
+```
+cd AddressCrudModal/AddressCrudModal
+dotnet run
+```
 
-I pacchetti NuGet sono già nel repository, nella cartella `packages`.
+Il sito risponde su `http://localhost:5080`. In alternativa aprire `AddressCrudModal/AddressCrudModal.slnx` con Visual Studio e avviare con F5.
 
-Al primo avvio LocalDB aggiorna `Addresses.mdf` alla propria versione: da quel momento il file non si apre più con una versione precedente.
+Al primo avvio l'applicazione crea da sola il database `AddressCrudModal` sull'istanza `(localdb)\MSSQLLocalDB`, con la tabella vuota. Per usare un altro server basta cambiare la stringa di connessione `DataDb` in `appsettings.json`.
+
+Il file `Addresses.mdf` della versione precedente non viene più usato.
 
 ## Struttura
 
 | Percorso | Contenuto |
 | --- | --- |
+| `Program.cs` | Configurazione dell'applicazione e creazione del database |
 | `Controllers/AddressesController.cs` | Azioni che restituiscono le viste parziali e salvano i dati |
 | `Models/Address.cs` | Campi dell'indirizzo e regole di validazione |
-| `Models/DataDb.cs` | Contesto di Entity Framework |
+| `Data/DataDb.cs` | Contesto di Entity Framework Core |
 | `Views/Addresses/Index.cshtml` | Pagina con la tabella e la finestra modale vuota |
-| `Views/Addresses/IndexPartial.cshtml` | Tabella e JavaScript che gestisce le finestre |
+| `Views/Addresses/IndexPartial.cshtml` | Tabella degli indirizzi |
 | `Views/Addresses/*Partial.cshtml` | Contenuto delle finestre |
-| `Helpers/MyHelpers.cs` | `NoEncodeActionLink`, per i link che contengono un'icona, e `MenuItem` |
-| `Scripts/modalForm.js` | Versione precedente dello stesso JavaScript, non caricata dalla pagina |
-| `App_Data/Addresses.mdf` | Database |
+| `Views/Addresses/_AddressFields.cshtml`, `_AddressSummary.cshtml` | Campi del form e riepilogo, condivisi tra le finestre |
+| `wwwroot/js/modalform.js` | JavaScript che gestisce le finestre |
+| `wwwroot/lib` | Bootstrap 5.3, jQuery 3.7.1, jQuery Validation 1.21 |
 
-I percorsi sono relativi a `AddressCrudModal/AddressCrudModal`.
+I percorsi sono relativi a `AddressCrudModal/AddressCrudModal`. In `Test/prova_rubrica.py` ci sono le prove automatiche del server.
 
 ## Prove
 
-Il 26 dicembre 2026 una copia del progetto è stata compilata con MSBuild di Visual Studio 2022 per .NET Framework 4.8 ed eseguita su IIS Express con SQL Server 2019 LocalDB. In Chrome sono stati provati:
+Con l'applicazione avviata su un database di prova:
 
-- inserimento, modifica, dettaglio e cancellazione;
-- invio di dati non validi: i messaggi di errore compaiono nella finestra e, dopo la correzione, l'indirizzo viene salvato una sola volta;
-- chiusura della finestra con Esc e riapertura al primo clic.
+```
+python Test/prova_rubrica.py http://localhost:5080
+```
+
+Lo script inserisce, modifica e cancella indirizzi di esempio e controlla le risposte del server: validazione, token antifalsificazione, indirizzi inesistenti, file statici.
+
+Il 26 dicembre 2026, con l'SDK 10.0.405 e SQL Server 2019 LocalDB:
+
+- lo script ha superato 45 controlli su 45;
+- in Chrome sono stati provati con mouse e tastiera inserimento, modifica, dettaglio e cancellazione, i messaggi di errore per i dati non validi, il salvataggio unico dopo la correzione e la chiusura della finestra con Esc.
 
 Le immagini vengono da quella prova, con indirizzi di esempio.
 
-Non provati: la compilazione per .NET Framework 4.5.2, altri browser.
+Non provati: altri browser, SQL Server diverso da LocalDB, pubblicazione su IIS.
