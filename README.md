@@ -24,11 +24,27 @@ Ogni pulsante della tabella è un link con l'attributo `data-modal`. Il JavaScri
 
 I gestori degli eventi sono collegati al documento, quindi continuano a valere per la tabella e per i form che vengono sostituiti.
 
-![Finestra di inserimento](docs/img/inserimento.png)
-
 Sul server, `AddressesController` ha per ogni operazione un'azione GET che restituisce la vista parziale e un'azione POST che salva e risponde in JSON. Ogni POST richiede il token antifalsificazione, che il form porta con sé. I dati sono salvati con Entity Framework Core (`Data/DataDb.cs`) in un database SQL Server LocalDB.
 
+## Le finestre
+
+**Inserimento.** Il pulsante Add apre il form vuoto. Se i dati non sono validi i messaggi compaiono sotto i campi e la finestra resta aperta.
+
+![Finestra di inserimento con i messaggi di errore](docs/img/inserimento.png)
+
+**Dettaglio.** Details mostra i dati dell'indirizzo in sola lettura.
+
+![Finestra di dettaglio](docs/img/dettaglio.png)
+
+**Modifica.** Edit apre lo stesso form dell'inserimento, già compilato.
+
+![Finestra di modifica](docs/img/modifica.png)
+
+**Cancellazione.** Delete chiede conferma mostrando l'indirizzo che sta per essere cancellato.
+
 ![Conferma di cancellazione](docs/img/cancellazione.png)
+
+Ogni finestra si chiude anche con Esc, con la croce in alto o con un clic fuori.
 
 ## Campi di un indirizzo
 
