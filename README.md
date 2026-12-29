@@ -1,108 +1,111 @@
 # mvc modal crud bootstrap
 
-Una rubrica di indirizzi in ASP.NET Core MVC (.NET 10) in cui inserimento, modifica, dettaglio e cancellazione avvengono in finestre modali di Bootstrap 5, senza cambiare pagina.
+**English** | [Italiano](README.it.md)
 
-Si basa sull'articolo di Jarosław Zwierz [ASP.NET MVC List Editor with Bootstrap Modals](http://www.codeproject.com/Articles/786085/ASP-NET-MVC-List-Editor-with-Bootstrap-Modals). La versione precedente, per ASP.NET MVC 5 su .NET Framework con Bootstrap 3, resta nella cronologia del repository.
+An address book in ASP.NET Core MVC (.NET 10) in which insert, edit, details and delete take place in Bootstrap 5 modal windows, without leaving the page.
 
-![Elenco degli indirizzi](docs/img/elenco.png)
+It is based on the article by Jarosław Zwierz [ASP.NET MVC List Editor with Bootstrap Modals](http://www.codeproject.com/Articles/786085/ASP-NET-MVC-List-Editor-with-Bootstrap-Modals). The previous version, for ASP.NET MVC 5 on .NET Framework with Bootstrap 3, remains in the history of the repository.
 
-## Come funziona
+![List of addresses](docs/img/elenco.png)
 
-La pagina è una sola (`Views/Addresses/Index.cshtml`) e contiene due zone:
+## How it works
 
-- `#replacetarget`, con la tabella degli indirizzi;
-- `#myModal`, una finestra modale vuota.
+There is a single page (`Views/Addresses/Index.cshtml`) with two areas:
 
-Ogni pulsante della tabella è un link con l'attributo `data-modal`. Il JavaScript in `wwwroot/js/modalform.js` intercetta il clic e:
+- `#replacetarget`, with the table of addresses;
+- `#myModal`, an empty modal window.
 
-1. chiede al server la vista parziale indicata dal link (`CreatePartial`, `EditPartial`, `DetailsPartial` o `DeletePartial`) e la mette dentro la finestra modale;
-2. mostra la finestra;
-3. all'invio del form controlla i dati nel browser e, se sono validi, li manda con una chiamata AJAX invece di ricaricare la pagina;
-4. se il server risponde `{ success: true, url: ... }`, chiude la finestra e ricarica solo la tabella dall'indirizzo ricevuto (`Addresses/IndexList`);
-5. se per il server i dati non sono validi, riceve di nuovo il form con i messaggi di errore e lo mette al posto di quello nella finestra;
-6. se il salvataggio non riesce, il server risponde `{ success: false, url: ..., error: ... }` e la finestra mostra il messaggio di errore.
+Each button of the table is a link with the `data-modal` attribute. The JavaScript in `wwwroot/js/modalform.js` intercepts the click and:
 
-I gestori degli eventi sono collegati al documento, quindi continuano a valere per la tabella e per i form che vengono sostituiti.
+1. asks the server for the partial view named by the link (`CreatePartial`, `EditPartial`, `DetailsPartial` or `DeletePartial`) and puts it inside the modal window;
+2. shows the window;
+3. when the form is submitted, checks the data in the browser and, if it is valid, sends it with an AJAX call instead of reloading the page;
+4. if the server answers `{ success: true, url: ... }`, closes the window and reloads only the table from the address received (`Addresses/IndexList`);
+5. if the server finds the data not valid, receives the form again with the error messages and puts it in place of the one in the window;
+6. if the save fails, the server answers `{ success: false, url: ..., error: ... }` and the window shows the error message.
 
-Sul server, `AddressesController` ha per ogni operazione un'azione GET che restituisce la vista parziale e un'azione POST che salva e risponde in JSON. Ogni POST richiede il token antifalsificazione, che il form porta con sé. I dati sono salvati con Entity Framework Core (`Data/DataDb.cs`) in un database SQL Server LocalDB.
+The event handlers are attached to the document, so they keep working for the table and for the forms that get replaced.
 
-## Le finestre
+On the server, `AddressesController` has for each operation a GET action that returns the partial view and a POST action that saves and answers in JSON. Each POST requires the anti-forgery token, which the form carries. The data is saved with Entity Framework Core (`Data/DataDb.cs`, package `Microsoft.EntityFrameworkCore.SqlServer` 10.0.16) in a SQL Server LocalDB database.
 
-**Inserimento.** Il pulsante Add apre il form vuoto. Se i dati non sono validi i messaggi compaiono sotto i campi e la finestra resta aperta.
+## The windows
 
-![Finestra di inserimento con i messaggi di errore](docs/img/inserimento.png)
+**Insert.** The Add button opens the empty form. If the data is not valid the messages appear under the fields and the window stays open.
 
-**Dettaglio.** Details mostra i dati dell'indirizzo in sola lettura.
+![Insert window with the error messages](docs/img/inserimento.png)
 
-![Finestra di dettaglio](docs/img/dettaglio.png)
+**Details.** Details shows the data of the address, read-only.
 
-**Modifica.** Edit apre lo stesso form dell'inserimento, già compilato.
+![Details window](docs/img/dettaglio.png)
 
-![Finestra di modifica](docs/img/modifica.png)
+**Edit.** Edit opens the same form as the insert, already filled in.
 
-**Cancellazione.** Delete chiede conferma mostrando l'indirizzo che sta per essere cancellato.
+![Edit window](docs/img/modifica.png)
 
-![Conferma di cancellazione](docs/img/cancellazione.png)
+**Delete.** Delete asks for confirmation, showing the address that is about to be deleted.
 
-Ogni finestra si chiude anche con Esc, con la croce in alto o con un clic fuori.
+![Delete confirmation](docs/img/cancellazione.png)
 
-## Campi di un indirizzo
+Every window can also be closed with Esc, with the cross at the top or with a click outside.
 
-| Campo | Etichetta | Regole |
+## Fields of an address
+
+| Field | Label | Rules |
 | --- | --- | --- |
-| `Name` | First Name | obbligatorio, da 3 a 255 caratteri |
-| `Surname` | Last Name | obbligatorio, da 3 a 255 caratteri |
-| `City` | City | obbligatorio, da 3 a 255 caratteri |
-| `Street` | Street Address | facoltativo |
-| `Phone` | Phone | facoltativo, deve essere un numero di telefono |
+| `Name` | First Name | required, 3 to 255 characters |
+| `Surname` | Last Name | required, 3 to 255 characters |
+| `City` | City | required, 3 to 255 characters |
+| `Street` | Street Address | optional |
+| `Phone` | Phone | optional, must be a phone number |
 
-## Avvio
+## Getting started
 
-Servono l'SDK di .NET 10 e SQL Server LocalDB (installato con Visual Studio).
+You need the .NET 10 SDK and SQL Server LocalDB (installed with Visual Studio).
 
 ```
 cd AddressCrudModal/AddressCrudModal
 dotnet run
 ```
 
-Il sito risponde su `http://localhost:5080`. In alternativa aprire `AddressCrudModal/AddressCrudModal.slnx` con Visual Studio e avviare con F5.
+The site answers on `http://localhost:5080`. Alternatively, open `AddressCrudModal/AddressCrudModal.slnx` with Visual Studio and start with F5.
 
-Al primo avvio l'applicazione crea da sola il database `AddressCrudModal` sull'istanza `(localdb)\MSSQLLocalDB`, con la tabella vuota. Per usare un altro server basta cambiare la stringa di connessione `DataDb` in `appsettings.json`.
+At the first start the application creates by itself the `AddressCrudModal` database on the `(localdb)\MSSQLLocalDB` instance, with an empty table. To use another server, change the `DataDb` connection string in `appsettings.json`.
 
-Il file `Addresses.mdf` della versione precedente non viene più usato.
+The `Addresses.mdf` file of the previous version is no longer used and is no longer in the repository.
 
-## Struttura
+## Structure
 
-| Percorso | Contenuto |
+| Path | Content |
 | --- | --- |
-| `Program.cs` | Configurazione dell'applicazione e creazione del database |
-| `Controllers/AddressesController.cs` | Azioni che restituiscono le viste parziali e salvano i dati |
-| `Models/Address.cs` | Campi dell'indirizzo e regole di validazione |
-| `Data/DataDb.cs` | Contesto di Entity Framework Core |
-| `Views/Addresses/Index.cshtml` | Pagina con la tabella e la finestra modale vuota |
-| `Views/Addresses/IndexPartial.cshtml` | Tabella degli indirizzi |
-| `Views/Addresses/*Partial.cshtml` | Contenuto delle finestre |
-| `Views/Addresses/_AddressFields.cshtml`, `_AddressSummary.cshtml` | Campi del form e riepilogo, condivisi tra le finestre |
-| `wwwroot/js/modalform.js` | JavaScript che gestisce le finestre |
-| `wwwroot/lib` | Bootstrap 5.3, jQuery 3.7.1, jQuery Validation 1.21 |
+| `Program.cs` | Application configuration and creation of the database |
+| `Controllers/AddressesController.cs` | Actions that return the partial views and save the data |
+| `Models/Address.cs` | Fields of the address and validation rules |
+| `Data/DataDb.cs` | Entity Framework Core context |
+| `Views/Addresses/Index.cshtml` | Page with the table and the empty modal window |
+| `Views/Addresses/IndexPartial.cshtml` | Table of addresses |
+| `Views/Addresses/*Partial.cshtml` | Content of the windows |
+| `Views/Addresses/_AddressFields.cshtml`, `_AddressSummary.cshtml` | Form fields and summary, shared between the windows |
+| `Views/Shared/_Layout.cshtml` | Page layout, which loads Bootstrap and jQuery |
+| `wwwroot/js/modalform.js` | JavaScript that drives the windows |
+| `wwwroot/lib` | Bootstrap 5.3.9, jQuery 3.7.1, jQuery Validation 1.21.0, jQuery Validation Unobtrusive 4.0.0 |
 
-I percorsi sono relativi a `AddressCrudModal/AddressCrudModal`. In `Test/prova_rubrica.py` ci sono le prove automatiche del server.
+The paths are relative to `AddressCrudModal/AddressCrudModal`. Outside that folder, `Test/prova_rubrica.py` holds the automated tests of the server and `docs/img/` the images of this page.
 
-## Prove
+## Tests
 
-Con l'applicazione avviata su un database di prova:
+With the application running on a test database:
 
 ```
 python Test/prova_rubrica.py http://localhost:5080
 ```
 
-Lo script inserisce, modifica e cancella indirizzi di esempio e controlla le risposte del server: validazione, token antifalsificazione, indirizzi inesistenti, file statici.
+The script, which uses only the Python standard library, inserts, edits and deletes sample addresses and checks the responses of the server: validation, anti-forgery token, addresses that do not exist, static files.
 
-Il 26 dicembre 2026, con l'SDK 10.0.405 e SQL Server 2019 LocalDB:
+On 26 December 2026, with SDK 10.0.405 and SQL Server 2019 LocalDB:
 
-- lo script ha superato 45 controlli su 45;
-- in Chrome sono stati provati con mouse e tastiera inserimento, modifica, dettaglio e cancellazione, i messaggi di errore per i dati non validi, il salvataggio unico dopo la correzione e la chiusura della finestra con Esc.
+- the script passed 45 checks out of 45;
+- in Chrome, insert, edit, details and delete were tried with mouse and keyboard, together with the error messages for invalid data, the single save after the correction and the closing of the window with Esc.
 
-Le immagini vengono da quella prova, con indirizzi di esempio.
+The images come from that test, with sample addresses.
 
-Non provati: altri browser, SQL Server diverso da LocalDB, pubblicazione su IIS.
+Not tested: other browsers, SQL Server other than LocalDB, publishing on IIS.
